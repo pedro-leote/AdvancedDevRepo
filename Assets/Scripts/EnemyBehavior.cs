@@ -189,6 +189,8 @@ public class EnemyBehavior : MonoBehaviour
             {
                 IsPlayerDetected = true;
                 Debug.Log("Player detected by enemy after time lapsed!", this);
+                _player.EndGame();
+                _player = null;
             }
         }
         else

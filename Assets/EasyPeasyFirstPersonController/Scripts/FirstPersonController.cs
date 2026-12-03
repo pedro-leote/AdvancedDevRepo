@@ -3,6 +3,8 @@ namespace EasyPeasyFirstPersonController
     using System.Collections;
     using UnityEngine;
     using UnityEngine.Rendering;
+    using UnityEngine.SceneManagement;
+    using UnityEngine.UI;
 
     public partial class FirstPersonController : MonoBehaviour
     {
@@ -11,7 +13,13 @@ namespace EasyPeasyFirstPersonController
 
         [Header("Debuff References")]
         private DebuffVolumeHandler _debuffVolume;
+        [SerializeField] private GameObject _debuffUI;
+        [SerializeField] private Image _debuffRadialImage;
         [SerializeField] private float _debuffDuration = 5f;
+        [SerializeField] private bool _canDoRadialCountdown = false;
+
+        [Header("UI References")]
+        [SerializeField] private GameObject _gameEndUI;
 
         [Header("Settings")]
         public float walkSpeed = 3f;
@@ -150,6 +158,11 @@ namespace EasyPeasyFirstPersonController
             currentState.UpdateState();
             HandleRotation();
             UpdateVisuals();
+
+            if (_canDoRadialCountdown && _debuffRadialImage.fillAmount > 0f)
+            {
+                _debuffRadialImage.fillAmount -= Time.deltaTime / _debuffDuration;
+            }
         }
 
         private void HandleRotation()
@@ -288,6 +301,9 @@ namespace EasyPeasyFirstPersonController
         {
             _canMove = false;
             _debuffVolume.ActivateDebuffVisuals();
+            _debuffUI.SetActive(true);
+            _debuffRadialImage.fillAmount = 1f;
+            _canDoRadialCountdown = true;
 
             //REMINDER: This float controls player debuff duration
             Invoke(nameof(EnableMovement), _debuffDuration);
@@ -296,7 +312,25 @@ namespace EasyPeasyFirstPersonController
         public void EnableMovement()
         {
             _canMove = true;
+            _canDoRadialCountdown = false;
             _debuffVolume.DeactivateDebuffVisuals();
+            _debuffUI.SetActive(false);
+
+        }
+
+        public void EndGame()
+        {
+            Debug.Log("Game Over!", this);
+            _debuffVolume.ActivateDebuffVisuals();
+            _gameEndUI.SetActive(true);
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Invoke(nameof(RestartGame), 3f);
+        }
+
+        private void RestartGame()
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
     }
 }
